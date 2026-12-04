@@ -28,7 +28,7 @@ export async function request(
 			signal: AbortSignal.timeout(10_000)
 		});
 	} catch {
-		error(503, 'Il backend non risponde. È acceso?');
+		error(503, 'The backend is not responding. Is it running?');
 	}
 }
 
@@ -37,8 +37,41 @@ export async function request(
 export async function get<T>(path: string, token?: string): Promise<T> {
 	const response = await request(path, { token });
 	if (response.status === 401 || response.status === 403) {
-		error(403, 'Non hai i permessi, oppure la sessione è scaduta.');
+		error(403, 'You do not have permission, or your session has expired.');
 	}
-	if (!response.ok) error(502, 'Il backend ha risposto con un errore.');
+	if (response.status===404) error(404,'Item not found.')
+	if (!response.ok) error(502, 'The backend returned an error.');
 	return response.json();
+}
+
+
+
+// invia una modifica al backend (POST, PATCH, DELETE).
+// Restituisce null se è andata bene, altrimenti il messaggio di errore da mostrare
+export async function send(
+	path: string,
+	options: { method: string; token?: string; body?: unknown }
+): Promise<string | null> {
+	const response = await request(path, options);
+	// se è andata bene restituisce null altrimenti serializza l'errore
+	if (response.ok) return null;
+
+	if (response.status === 401 || response.status === 403) {
+		return 'You do not have permission to do this, or your session has expired.';
+	}
+	if (response.status === 404) return 'This item no longer exists.';
+	if (response.status === 400) return readErrors(await response.json().catch(() => null));
+	return 'The backend returned an error.';
+}
+
+// Django risponde agli errori 400 con { campo: ["messaggio", ...] }: li unisce in una frase
+function readErrors(data: unknown): string {
+	if (typeof data !== 'object' || data === null) return 'Invalid data.';
+	const sentence = Object.entries(data)
+		.map(([field, messages]) => {
+			const text = [messages].flat().join(' ');
+			return field === 'detail' || field === 'non_field_errors' ? text : `${field}: ${text}`;
+		})
+		.join(' ');
+	return sentence || 'Invalid data.';
 }

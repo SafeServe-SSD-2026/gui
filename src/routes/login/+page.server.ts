@@ -18,10 +18,10 @@ export const actions = {
 			body: { username, password }
 		});
 		if (response.status === 400) {
-			return fail(400, { username, message: 'Username o password errati.' });
+			return fail(400, { username, message: 'Incorrect username or password.' });
 		}
 		if (!response.ok) {
-			return fail(502, { username, message: 'Errore del backend, riprova.' });
+			return fail(502, { username, message: 'Backend error, please try again.' });
 		}
 
 		const { key } = await response.json();
