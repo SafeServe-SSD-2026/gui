@@ -7,8 +7,9 @@
 
 {#if data.loggedIn}
 	<nav>
-		<a href="/dishes">Piatti</a>
-		<form method="POST" action="/logout"><button>Esci</button></form>
+		<a href="/dishes">Dishes</a>
+		<a href="/tables">Tables</a>
+		<form method="POST" action="/logout"><button>Log out</button></form>
 	</nav>
 {/if}
 
