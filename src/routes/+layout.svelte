@@ -9,7 +9,7 @@
 	<nav>
 		<a href="/dishes">Dishes</a>
 		<a href="/tables">Tables</a>
-		<form method="POST" action="/logout"><button>Log out</button></form>
+		<form method="POST" action="/logout" aligh="center"><button>Log out</button></form>
 	</nav>
 {/if}
 

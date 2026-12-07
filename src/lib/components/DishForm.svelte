@@ -6,28 +6,26 @@
 	let { values, message }: { values: DishFormValues; message?: string } = $props();
 </script>
 
-<form method="POST" use:enhance>
+<form class="stack" method="POST" use:enhance>
 	{#if message}<p role="alert">{message}</p>{/if}
 
-	<p><label>Name <input name="name" value={values.name} minlength="3" maxlength="50" required /></label></p>
-	<p>
-		<label>
-			Category
-			<select name="category" value={values.category} required>
-				{#each Object.entries(categories) as [code, label] (code)}
-					<option value={code}>{label}</option>
-				{/each}
-			</select>
-		</label>
-	</p>
-	<p>
-		<label>
-			Price in euros
-			<input name="price" value={values.price} inputmode="decimal" placeholder="12,50" required />
-		</label>
-	</p>
-	<p><label><input type="checkbox" name="available" checked={values.available} /> Available</label></p>
+	<label>Name <input name="name" value={values.name} minlength="3" maxlength="50" required /></label>
+	<label>
+		Category
+		<select name="category" value={values.category} required>
+			{#each Object.entries(categories) as [code, label] (code)}
+				<option value={code}>{label}</option>
+			{/each}
+		</select>
+	</label>
+	<label>
+		Price in euros
+		<input name="price" value={values.price} inputmode="decimal" placeholder="12,50" required />
+	</label>
+	<label><input type="checkbox" name="available" checked={values.available} /> Available</label>
 
-	<button>Save</button>
-	<a href="/dishes">Cancel</a>
+	<div class="row">
+		<button>Save</button>
+		<a href="/dishes">Cancel</a>
+	</div>
 </form>
