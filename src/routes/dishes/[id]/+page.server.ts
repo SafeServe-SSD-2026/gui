@@ -3,10 +3,14 @@ import { get, send } from '#lib/api/client.server.ts';
 import type { Dish } from '#lib/dto/index.ts';
 import { INVALID_PRICE, readDishForm } from '#lib/utils/dishForm.ts';
 import { parseId } from '#lib/utils/id.ts';
+import { requireManager } from '#lib/utils/roles.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
-	return { dish: await get<Dish>(`restaurant/dishes/${parseId(params.id)}/`, locals.token) };
+// pagina riservata ai manager: un cameriere che apre /dishes/3 riceve 403
+export const load: PageServerLoad = async ({ params, locals, parent }) => {
+	const id = parseId(params.id);
+	await requireManager(parent);
+	return { dish: await get<Dish>(`restaurant/dishes/${id}/`, locals.token) };
 };
 
 export const actions = {

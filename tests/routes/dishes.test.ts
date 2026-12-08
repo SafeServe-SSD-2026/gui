@@ -4,20 +4,14 @@ import * as edit from '../../src/routes/dishes/[id]/+page.server.ts';
 import * as create from '../../src/routes/dishes/new/+page.server.ts';
 import { djangoReplies, fetchMock, formRequest, sentToDjango, useFakeDjango } from '../helpers.ts';
 
-// da qui in poi fetch è finta: Django non viene mai chiamato davvero
 useFakeDjango();
 
-// il token che hooks.server.ts metterebbe in locals, e due piatti di esempio
 const locals = { token: 'abc' };
 const carbonara = { id: 3, name: 'Carbonara', category: 'FIR', price: 1250, available: true };
 const cheesecake = { id: 4, name: 'Cheesecake', category: 'DES', price: 600, available: false };
 
-// pagina /dishes: lista, filtro ed eliminazione
 describe('dish list', () => {
-	// fa finta che Django risponda sempre con Carbonara e Cheesecake, e che cambi solo l'URL
-	// verifica quali piatti restano: senza filtro tutti, con DES solo il dolce, con DRI nessuno,
-	// con una categoria inventata (xxx) tutti
-	// in ogni riga: parte finale dell'URL, categoria riconosciuta, piatti che devono restare
+	// filtra per categoria; una categoria non valida viene ignorata
 	test.each([
 		['', null, [carbonara, cheesecake]],
 		['?category=DES', 'DES', [cheesecake]],
@@ -27,12 +21,24 @@ describe('dish list', () => {
 		djangoReplies(200, [carbonara, cheesecake]);
 		const url = new URL(`http://localhost/dishes${query}`);
 
-		expect(await list.load({ locals, url } as never)).toEqual({ category, dishes });
+		expect(await list.load({ locals, url } as never)).toEqual({ category, view: 'grid', dishes });
 		expect(sentToDjango()).toMatchObject({ call: 'GET restaurant/dishes/', token: 'Token abc' });
 	});
 
-	// fa finta che l'utente elimini il piatto 4 e che Django accetti (204)
-	// verifica che a Django arrivi DELETE restaurant/dishes/4/ con il token
+	// legge la vista (griglia/lista) dall'URL
+	test.each([
+		['', 'grid'],
+		['?view=list', 'list'],
+		['?category=DES&view=list', 'list'],
+		['?view=xxx', 'grid']
+	])('/dishes%s shows the %s view', async (query, view) => {
+		djangoReplies(200, [carbonara, cheesecake]);
+		const url = new URL(`http://localhost/dishes${query}`);
+
+		expect(await list.load({ locals, url } as never)).toMatchObject({ view });
+	});
+
+	// delete invia DELETE a Django
 	test('delete sends the right request to Django', async () => {
 		djangoReplies(204);
 
@@ -40,8 +46,7 @@ describe('dish list', () => {
 		expect(sentToDjango()).toMatchObject({ call: 'DELETE restaurant/dishes/4/', token: 'Token abc' });
 	});
 
-	// fa finta che Django rifiuti perché il piatto è in un ordine
-	// verifica che il messaggio di Django arrivi alla pagina
+	// delete mostra l'errore di Django
 	test('delete shows the error returned by Django', async () => {
 		djangoReplies(400, { detail: 'Dish in an order.' });
 
@@ -49,8 +54,7 @@ describe('dish list', () => {
 		expect(result).toMatchObject({ status: 400, data: { message: 'Dish in an order.' } });
 	});
 
-	// fa finta che qualcuno cambi l'id nascosto in ../tables/1, per colpire un tavolo invece di un piatto
-	// verifica che esca un errore 404 e che Django non venga nemmeno chiamato
+	// delete con id falso: 404 senza chiamare Django
 	test('delete with a fake id never calls Django', async () => {
 		const request = formRequest({ id: '../tables/1' });
 
@@ -59,19 +63,26 @@ describe('dish list', () => {
 	});
 });
 
-// pagina /dishes/3: apertura del form di modifica
 describe('edit page', () => {
-	// fa finta che l'utente apra /dishes/3
-	// verifica che venga chiesto a Django il piatto 3 e che arrivi alla pagina, per riempire il form
+	// load chiede a Django il piatto dell'URL
 	test('load reads the dish in the URL', async () => {
 		djangoReplies(200, carbonara);
 
-		expect(await edit.load({ params: { id: '3' }, locals } as never)).toEqual({ dish: carbonara });
+		const parent = async () => ({ user: { username: 'm', role: 'manager' } });
+		expect(await edit.load({ params: { id: '3' }, locals, parent } as never)).toEqual({ dish: carbonara });
 		expect(sentToDjango()).toMatchObject({ call: 'GET restaurant/dishes/3/', token: 'Token abc' });
 	});
 
-	// fa finta che l'id nell'URL sia falso, sia quando si apre la pagina (load) sia quando si salva (default)
-	// verifica che esca un errore 404 e che Django non venga nemmeno chiamato
+	// un cameriere non può aprire i form dei piatti (403)
+	test('waiters cannot open the dish forms', async () => {
+		const parent = async () => ({ user: { username: 'w', role: 'waiter' } });
+
+		await expect(edit.load({ params: { id: '3' }, locals, parent } as never)).rejects.toMatchObject({ status: 403 });
+		await expect(create.load({ parent } as never)).rejects.toMatchObject({ status: 403 });
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	// id falso nell'URL: 404 senza chiamare Django
 	test('a fake id in the URL never calls Django', async () => {
 		const event = { params: { id: '../tables/1' }, request: formRequest({}), locals } as never;
 
@@ -81,22 +92,16 @@ describe('edit page', () => {
 	});
 });
 
-// i tre test qui sotto vengono eseguiti due volte: una per il form di creazione, una per quello di modifica
-// creare e modificare si comportano allo stesso modo: cambia solo la chiamata a Django
 describe.each([
 	['create', create.actions.default, 'POST restaurant/dishes/'],
 	['edit', edit.actions.default, 'PATCH restaurant/dishes/3/']
 ])('%s form', (_name, action, call) => {
-	// fields: quello che l'utente scrive nel form
-	// values: gli stessi valori come li legge readDishForm (la checkbox 'on' diventa true)
-	// submit: compila il form e preme Save. Con submit({ price: 'abc' }) cambia solo il prezzo
 	const fields = { name: 'Carbonara', category: 'FIR', price: '12,50', available: 'on' };
 	const values = { ...fields, available: true };
 	const submit = (changes = {}) =>
 		action({ params: { id: '3' }, request: formRequest({ ...fields, ...changes }), locals } as never);
 
-	// fa finta che l'utente salvi la Carbonara a 12,50 e che Django accetti
-	// verifica che a Django arrivi il prezzo in centesimi (1250) e che l'utente torni alla lista
+	// invia il prezzo in centesimi e torna alla lista
 	test('sends the dish with the price in cents, then opens the list', async () => {
 		djangoReplies(200, carbonara);
 
@@ -104,8 +109,7 @@ describe.each([
 		expect(sentToDjango()).toEqual({ call, token: 'Token abc', body: { ...values, price: 1250 } });
 	});
 
-	// fa finta che Django rifiuti il nome
-	// verifica che alla pagina tornino il messaggio e i valori scritti, così l'utente non deve riscriverli
+	// mostra l'errore di Django e mantiene i valori inseriti
 	test('shows the error returned by Django and keeps the typed values', async () => {
 		djangoReplies(400, { name: ['Enter a valid value.'] });
 
@@ -115,8 +119,7 @@ describe.each([
 		});
 	});
 
-	// fa finta che l'utente scriva abc come prezzo
-	// verifica che torni l'errore sul prezzo e che Django non venga nemmeno chiamato
+	// prezzo non valido: errore senza chiamare Django
 	test('with an invalid price never calls Django', async () => {
 		expect(await submit({ price: 'abc' })).toMatchObject({
 			status: 400,

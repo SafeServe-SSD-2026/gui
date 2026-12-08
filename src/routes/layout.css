@@ -116,7 +116,7 @@ code {
 }
 
 /* ---------- Barra di navigazione ---------- */
-nav {
+.topbar {
 	position: sticky;
 	top: 0;
 	z-index: 10;
@@ -129,31 +129,87 @@ nav {
 	border-bottom: 1px solid var(--border);
 }
 
-nav a {
+.topbar a {
 	padding: 0.4rem 0.8rem;
 	border-radius: 8px;
 	color: var(--text);
 }
 
-nav a:hover {
+.topbar a:hover {
 	background: var(--surface-2);
 	color: var(--text);
 	text-decoration: none;
 }
 
-/* il bottone Log out va tutto a destra, centrato in verticale
-   (margin 0 annulla lo spazio sotto che hanno tutti i form) */
-nav form {
-	margin: 0 0 0 auto;
+/* la pagina in cui ti trovi */
+.topbar a[aria-current='page'],
+.topbar a[aria-current='page']:hover {
+	padding: 0.4rem 0.8rem;
+	color: var(--accent);
+	background: var(--accent-soft);
+	font-weight: 600;
 }
 
-nav button {
+/* utente, ruolo e Log out vanno tutti a destra, centrati in verticale */
+.topbar .account {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-left: auto;
+}
+
+/* margin 0 annulla lo spazio sotto che hanno tutti i form */
+.topbar form {
+	margin: 0;
+}
+
+.topbar .user {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--text-muted);
+	font-weight: 500;
+}
+
+/* etichetta del ruolo: piena per il manager, discreta per il cameriere */
+.role {
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.role-manager {
+	color: #fff;
+	background: var(--accent);
+}
+
+.role-waiter {
+	color: var(--text-muted);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+}
+
+/* su schermi piccoli resta solo l'etichetta del ruolo, senza il nome */
+@media (max-width: 600px) {
+	.topbar .user {
+		font-size: 0;
+	}
+
+	.topbar .user .role {
+		font-size: 0.7rem;
+	}
+}
+
+.topbar button {
 	background: transparent;
 	color: var(--text-muted);
 	border-color: var(--border);
 }
 
-nav button:hover {
+.topbar button:hover {
 	background: var(--surface-2);
 	color: var(--text);
 }
@@ -228,6 +284,19 @@ textarea {
 
 input[type='number'] {
 	width: 5.5rem;
+}
+
+/* select con lo stesso aspetto degli input: senza lo stile nativo del sistema
+   (che ignora il padding e la rende più bassa) e con una freccina disegnata da noi */
+select {
+	appearance: none;
+	min-width: 5.5rem;
+	padding-right: 2rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a7166' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.7rem center;
+	background-size: 0.7rem;
+	cursor: pointer;
 }
 
 input:focus,
@@ -351,6 +420,117 @@ main:has(.centered) {
 	box-shadow: none;
 }
 
+/* pillole: schede delle categorie, scelta lista/griglia...
+   quella attiva ha aria-current (se è un link) o aria-pressed (se è un bottone) */
+.pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.pills > a,
+.pills > button {
+	padding: 0.35rem 0.85rem;
+	color: var(--text);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.pills > a:hover,
+.pills > button:hover {
+	color: var(--text);
+	background: var(--accent-soft);
+	text-decoration: none;
+}
+
+.pills > [aria-current],
+.pills > [aria-pressed='true'],
+.pills > [aria-current]:hover,
+.pills > [aria-pressed='true']:hover {
+	color: #fff;
+	background: var(--accent);
+	border-color: var(--accent);
+}
+
+/* riga sopra una lista: azioni a sinistra, scelta della vista a destra */
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+
+.toolbar form {
+	margin: 0;
+}
+
+/* la scelta della vista sta sempre a destra, anche quando a sinistra non c'è niente (es. per i camerieri) */
+.toolbar > .pills:last-child {
+	margin-left: auto;
+}
+
+/* titoletto di una sezione (es. una categoria del menu) */
+.section-title {
+	margin: 1.25rem 0 0.6rem;
+	color: var(--text-muted);
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+/* griglia di riquadri (piatti) che va a capo da sola in base alla larghezza */
+.tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+	gap: 0.6rem;
+}
+
+.tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0.8rem 0.9rem;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	text-align: left;
+	font-weight: 400;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+/* se un riquadro è dentro un form, il form non aggiunge spazio sotto */
+.tiles > form {
+	margin: 0;
+}
+
+/* un riquadro cliccabile (bottone) si illumina al passaggio */
+button.tile:hover,
+a.tile:hover {
+	color: var(--text);
+	background: var(--surface);
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+	text-decoration: none;
+}
+
+.tile-title {
+	font-weight: 600;
+}
+
 /* ---------- Utility ---------- */
 .muted {
 	color: var(--text-muted);
@@ -378,7 +558,7 @@ main:has(.centered) {
 		box-shadow: none;
 	}
 
-	nav {
+	.topbar {
 		padding: 0.5rem 1rem;
 	}
 }

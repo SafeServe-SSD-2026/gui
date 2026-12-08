@@ -2,11 +2,15 @@ import { fail } from '@sveltejs/kit';
 import { get, send } from '#lib/api/client.server.ts';
 import type { Table } from '#lib/dto/index.ts';
 import { parseId } from '#lib/utils/id.ts';
+import { readView } from '#lib/utils/view.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const tables = await get<Table[]>('restaurant/tables/', locals.token);
-	return { tables: tables.sort((a, b) => a.number - b.number) };
+	return {
+		view: readView(url), // riquadri di default, ?view=list → la lista
+		tables: tables.sort((a, b) => a.number - b.number)
+	};
 };
 
 //in base al tipo di action fa una richiesta diversa (tutte arrivano a send che poi chiama la generica request che costruisce la richiesta HTTP e la invia al backend)

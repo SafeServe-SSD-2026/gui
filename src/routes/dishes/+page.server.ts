@@ -3,6 +3,7 @@ import { get, send } from '#lib/api/client.server.ts';
 import type { Dish } from '#lib/dto/index.ts';
 import { isCategory } from '#lib/utils/categories.ts';
 import { parseId } from '#lib/utils/id.ts';
+import { readView } from '#lib/utils/view.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 
@@ -17,6 +18,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	return {
 		category,
+		view: readView(url),
 		dishes: category ? dishes.filter((dish) => dish.category === category) : dishes
 	};
 };

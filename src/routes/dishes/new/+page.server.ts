@@ -1,7 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { send } from '#lib/api/client.server.ts';
 import { INVALID_PRICE, readDishForm } from '#lib/utils/dishForm.ts';
-import type { Actions } from './$types';
+import { requireManager } from '#lib/utils/roles.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+// pagina riservata ai manager: un cameriere che apre /dishes/new riceve 403
+export const load: PageServerLoad = async ({ parent }) => {
+	await requireManager(parent);
+};
 
 export const actions = {
 	default: async ({ request, locals }) => {
