@@ -1,105 +1,564 @@
 @import '@fontsource/fira-mono';
 
+/* ---------- Colori e misure (cambi qui e cambia tutto) ---------- */
 :root {
 	--font-body:
-		Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
-		'Open Sans', 'Helvetica Neue', sans-serif;
+		system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+		sans-serif;
 	--font-mono: 'Fira Mono', monospace;
-	--color-bg-0: rgb(202, 216, 228);
-	--color-bg-1: hsl(209, 36%, 86%);
-	--color-bg-2: hsl(224, 44%, 95%);
-	--color-theme-1: #ff3e00;
-	--color-theme-2: #4075a6;
-	--color-text: rgba(0, 0, 0, 0.7);
-	--column-width: 42rem;
-	--column-margin-top: 4rem;
+
+	--bg: #f6f4f0;
+	--surface: #ffffff;
+	--surface-2: #f1eee8;
+	--border: #e4dfd6;
+	--text: #2b2722;
+	--text-muted: #7a7166;
+
+	--accent: #c2551f; /* terracotta */
+	--accent-hover: #a8461a;
+	--accent-soft: #fbe9df;
+
+	--danger: #b42318;
+	--danger-soft: #fdecea;
+
+	--radius: 10px;
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
+	--column-width: 46rem;
+
+	color-scheme: light;
 	font-family: var(--font-body);
-	color: var(--color-text);
+	color: var(--text);
+}
+
+/* tema scuro automatico se il sistema è in dark mode */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #181614;
+		--surface: #221f1c;
+		--surface-2: #2b2723;
+		--border: #3a352f;
+		--text: #ece7e0;
+		--text-muted: #a39a8f;
+		--accent: #e07a45;
+		--accent-hover: #ec8f5e;
+		--accent-soft: #3a2a20;
+		--danger: #f07167;
+		--danger-soft: #3b211f;
+		--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.3);
+		color-scheme: dark;
+	}
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 body {
 	min-height: 100vh;
 	margin: 0;
-	background-attachment: fixed;
-	background-color: var(--color-bg-1);
-	background-size: 100vw 100vh;
-	background-image:
-		radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 100%),
-		linear-gradient(180deg, var(--color-bg-0) 0%, var(--color-bg-1) 15%, var(--color-bg-2) 50%);
-}
-
-h1,
-h2,
-p {
-	font-weight: 400;
-}
-
-p {
+	background: var(--bg);
 	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
 }
 
-a {
-	color: var(--color-theme-1);
-	text-decoration: none;
-}
-
-a:hover {
-	text-decoration: underline;
+main {
+	max-width: var(--column-width);
+	margin: 2rem auto 4rem;
+	padding: 2rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
 }
 
 h1 {
-	font-size: 2rem;
-	text-align: center;
+	margin: 0 0 1.5rem;
+	font-size: 1.75rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
 }
 
 h2 {
-	font-size: 1rem;
+	margin: 2rem 0 0.75rem;
+	font-size: 1.1rem;
+	font-weight: 600;
 }
 
-pre {
-	font-size: 16px;
+p {
+	margin: 0 0 1rem;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+	font-weight: 500;
+}
+
+a:hover {
+	color: var(--accent-hover);
+	text-decoration: underline;
+}
+
+/* link attivo (es. filtro categorie dei piatti) */
+a[aria-current] {
+	padding: 0.15rem 0.6rem;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	text-decoration: none;
+}
+
+pre,
+code {
 	font-family: var(--font-mono);
-	background-color: rgba(255, 255, 255, 0.45);
-	border-radius: 3px;
-	box-shadow: 2px 2px 6px rgb(255 255 255 / 25%);
-	padding: 0.5em;
-	overflow-x: auto;
-	color: var(--color-text);
 }
 
-.text-column {
+/* ---------- Barra di navigazione ---------- */
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
 	display: flex;
-	max-width: 48rem;
-	flex: 0.6;
-	flex-direction: column;
-	justify-content: center;
-	margin: 0 auto;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.75rem max(1rem, calc((100vw - var(--column-width)) / 2));
+	background: color-mix(in srgb, var(--surface) 85%, transparent);
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid var(--border);
 }
 
-input,
-button {
-	font-size: inherit;
-	font-family: inherit;
+.topbar a {
+	padding: 0.4rem 0.8rem;
+	border-radius: 8px;
+	color: var(--text);
 }
 
-button:focus:not(:focus-visible) {
-	outline: none;
+.topbar a:hover {
+	background: var(--surface-2);
+	color: var(--text);
+	text-decoration: none;
 }
 
-@media (min-width: 720px) {
-	h1 {
-		font-size: 2.4rem;
+/* la pagina in cui ti trovi */
+.topbar a[aria-current='page'],
+.topbar a[aria-current='page']:hover {
+	padding: 0.4rem 0.8rem;
+	color: var(--accent);
+	background: var(--accent-soft);
+	font-weight: 600;
+}
+
+/* utente, ruolo e Log out vanno tutti a destra, centrati in verticale */
+.topbar .account {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-left: auto;
+}
+
+/* margin 0 annulla lo spazio sotto che hanno tutti i form */
+.topbar form {
+	margin: 0;
+}
+
+.topbar .user {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--text-muted);
+	font-weight: 500;
+}
+
+/* etichetta del ruolo: piena per il manager, discreta per il cameriere */
+.role {
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.role-manager {
+	color: #fff;
+	background: var(--accent);
+}
+
+.role-waiter {
+	color: var(--text-muted);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+}
+
+/* su schermi piccoli resta solo l'etichetta del ruolo, senza il nome */
+@media (max-width: 600px) {
+	.topbar .user {
+		font-size: 0;
+	}
+
+	.topbar .user .role {
+		font-size: 0.7rem;
 	}
 }
 
-.visually-hidden {
-	border: 0;
-	clip: rect(0 0 0 0);
-	height: auto;
+.topbar button {
+	background: transparent;
+	color: var(--text-muted);
+	border-color: var(--border);
+}
+
+.topbar button:hover {
+	background: var(--surface-2);
+	color: var(--text);
+}
+
+/* ---------- Liste (piatti, tavoli, ordini) ---------- */
+ul {
 	margin: 0;
-	overflow: hidden;
 	padding: 0;
+	list-style: none;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	overflow: hidden;
+}
+
+li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--border);
+}
+
+li:last-child {
+	border-bottom: none;
+}
+
+li:hover {
+	background: var(--surface-2);
+}
+
+/* le azioni di una riga (Edit, Delete...) restano in fila */
+li form {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+/* ---------- Form ---------- */
+form {
+	margin: 0 0 1.25rem;
+}
+
+label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--text-muted);
+	font-size: 0.95rem;
+}
+
+input,
+select,
+button,
+textarea {
+	font: inherit;
+}
+
+input:not([type='checkbox']):not([type='hidden']),
+select,
+textarea {
+	padding: 0.45rem 0.7rem;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+input[type='number'] {
+	width: 5.5rem;
+}
+
+/* select con lo stesso aspetto degli input: senza lo stile nativo del sistema
+   (che ignora il padding e la rende più bassa) e con una freccina disegnata da noi */
+select {
+	appearance: none;
+	min-width: 5.5rem;
+	padding-right: 2rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a7166' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.7rem center;
+	background-size: 0.7rem;
+	cursor: pointer;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type='checkbox'] {
+	width: 1.1rem;
+	height: 1.1rem;
+	accent-color: var(--accent);
+}
+
+/* ---------- Bottoni ---------- */
+button {
+	padding: 0.45rem 1rem;
+	color: #fff;
+	background: var(--accent);
+	border: 1px solid transparent;
+	border-radius: 8px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		transform 0.05s;
+}
+
+button:hover {
+	background: var(--accent-hover);
+}
+
+button:active {
+	transform: translateY(1px);
+}
+
+button:focus-visible {
+	outline: 3px solid var(--accent-soft);
+	outline-offset: 2px;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* bottoni dei form di eliminazione: rossi, in stile "secondario" */
+form[action$='delete'] button,
+form[action*='remove'] button {
+	color: var(--danger);
+	background: transparent;
+	border-color: var(--border);
+}
+
+form[action$='delete'] button:hover,
+form[action*='remove'] button:hover {
+	background: var(--danger-soft);
+	border-color: var(--danger);
+}
+
+/* ---------- Messaggi di errore ---------- */
+[role='alert'] {
+	padding: 0.75rem 1rem;
+	color: var(--danger);
+	background: var(--danger-soft);
+	border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+	border-radius: 8px;
+}
+
+/* ---------- Layout riutilizzabile ---------- */
+
+/* riquadro con bordo e ombra */
+.card {
+	padding: 2rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+/* elementi uno sotto l'altro; nelle label l'etichetta sta sopra il campo */
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.stack label {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.35rem;
+}
+
+/* le checkbox restano accanto al loro testo */
+.stack label:has(input[type='checkbox']) {
+	flex-direction: row;
+	align-items: center;
+}
+
+/* elementi in fila, es. Save e Cancel */
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+/* pagina senza card di sfondo, con il contenuto al centro dello schermo */
+main:has(.centered) {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	max-width: none;
+	margin: 0;
+	padding: 1rem;
+	background: none;
+	border: none;
+	box-shadow: none;
+}
+
+/* pillole: schede delle categorie, scelta lista/griglia...
+   quella attiva ha aria-current (se è un link) o aria-pressed (se è un bottone) */
+.pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.pills > a,
+.pills > button {
+	padding: 0.35rem 0.85rem;
+	color: var(--text);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.pills > a:hover,
+.pills > button:hover {
+	color: var(--text);
+	background: var(--accent-soft);
+	text-decoration: none;
+}
+
+.pills > [aria-current],
+.pills > [aria-pressed='true'],
+.pills > [aria-current]:hover,
+.pills > [aria-pressed='true']:hover {
+	color: #fff;
+	background: var(--accent);
+	border-color: var(--accent);
+}
+
+/* riga sopra una lista: azioni a sinistra, scelta della vista a destra */
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+
+.toolbar form {
+	margin: 0;
+}
+
+/* la scelta della vista sta sempre a destra, anche quando a sinistra non c'è niente (es. per i camerieri) */
+.toolbar > .pills:last-child {
+	margin-left: auto;
+}
+
+/* titoletto di una sezione (es. una categoria del menu) */
+.section-title {
+	margin: 1.25rem 0 0.6rem;
+	color: var(--text-muted);
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+/* griglia di riquadri (piatti) che va a capo da sola in base alla larghezza */
+.tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+	gap: 0.6rem;
+}
+
+.tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0.8rem 0.9rem;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	text-align: left;
+	font-weight: 400;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+/* se un riquadro è dentro un form, il form non aggiunge spazio sotto */
+.tiles > form {
+	margin: 0;
+}
+
+/* un riquadro cliccabile (bottone) si illumina al passaggio */
+button.tile:hover,
+a.tile:hover {
+	color: var(--text);
+	background: var(--surface);
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+	text-decoration: none;
+}
+
+.tile-title {
+	font-weight: 600;
+}
+
+/* ---------- Utility ---------- */
+.muted {
+	color: var(--text-muted);
+}
+
+.visually-hidden {
 	position: absolute;
 	width: 1px;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
 	white-space: nowrap;
+	border: 0;
+}
+
+/* ---------- Schermi piccoli ---------- */
+@media (max-width: 600px) {
+	main {
+		margin: 0;
+		padding: 1.25rem 1rem;
+		border: none;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.topbar {
+		padding: 0.5rem 1rem;
+	}
 }
