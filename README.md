@@ -1,56 +1,98 @@
-# sv
+# SafeServe GUI
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Web interface for SafeServe, the restaurant management system. Built with SvelteKit and TypeScript, it uses the API of [django-backend](https://github.com/SafeServe-SSD-2026/django-backend).
 
-## Creating a project
+## Prerequisites
 
-If you're seeing this, you've probably already done this step. Congrats!
+- Node.js `22.17` or later (check with `node --version`)
+- Python `^3.14` and [Poetry](https://python-poetry.org/), to run the backend
 
-```sh
-# create a new project
-npx sv create my-app
+If you use [nvm](https://github.com/nvm-sh/nvm), you can get the right Node version with:
+
+```bash
+nvm install 22
+nvm use 22
 ```
 
-To recreate this project with the same configuration:
+## First-time setup
 
-```sh
-# recreate this project
-npx sv@1.7.1 create --template demo --types ts --add enhanced-img --install npm safeserve
+### 1. Set up the backend
+
+```bash
+git clone https://github.com/SafeServe-SSD-2026/django-backend.git
+cd django-backend
+poetry install
+poetry run python manage.py migrate
+poetry run python manage.py createsuperuser
 ```
 
-## Adding features
+### 2. Create the groups and a user
 
-Add features to your project with `sv add`:
+The GUI only works for users in the `managers` or `waiters` group. Being a superuser is not enough.
 
-```sh
-npx sv add
+1. Start the backend:
+
+   ```bash
+   poetry run python manage.py runserver
+   ```
+
+2. Open <http://127.0.0.1:8000/admin-k9Xm4pR2/> and log in with the superuser.
+3. Under **Groups**, create `managers` and `waiters` (exact names, lowercase).
+4. Under **Users**, create a user or open an existing one, and add it to one of the two groups.
+
+### 3. Install the GUI
+
+In another terminal, outside the `django-backend` folder:
+
+```bash
+git clone https://github.com/SafeServe-SSD-2026/gui.git
+cd gui
+npm install
 ```
 
-For example, to add Tailwind CSS:
+## Running the app
 
-```sh
-npx sv add tailwindcss
+The backend and the GUI must run at the same time, in two terminals.
+
+**Terminal 1, in `django-backend`:**
+
+```bash
+poetry run python manage.py runserver
 ```
 
-## Developing
+**Terminal 2, in `gui`:**
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+```bash
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+Then open <http://localhost:5173> and log in with a user from one of the two groups.
 
-To create a production version of your app:
+The GUI expects the backend at `http://127.0.0.1:8000`. To use a different address, change `BACKEND_URL` in `src/lib/api/client.server.ts`.
 
-```sh
-npm run build
-```
+## What each role can do
 
-You can preview the production build with `npm run preview`.
+| | Managers | Waiters |
+|---|---|---|
+| Dishes and tables | view, create, edit, delete | view |
+| Orders | view, create, edit, delete | view, create, edit |
+| Order items | view, add, edit, remove | view, add, edit, remove |
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+The backend enforces these permissions. The GUI only hides the actions a user cannot perform.
+
+## Other commands
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Generates the SvelteKit types and checks the code for type errors |
+| `npm run build` | Creates the production build |
+| `npm run preview` | Serves the production build locally (run `npm run build` first) |
+
+## Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `npm install` fails with `EBADENGINE` | Your Node version is too old: switch to 22.17 or later |
+| "The backend is not responding. Is it running?" | Start the backend and check that it is on port 8000 |
+| "You do not have permission, or your session has expired." | Check that the user is in `managers` or `waiters`, then log out and log in again |
+| The editor cannot find `./$types` or `$app/tsconfig` | Run `npm run check` to generate them |
